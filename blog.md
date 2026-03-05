@@ -6,29 +6,41 @@
 
 NVIDIA Nemotron 3 Super is a 120B parameter Large Reasoning Model with only 12B active parameters per forward pass.
 
-The model has 120B parameters in total, but when processing a single token, only 12B of them activate. The rest stay dormant. That is one forward pass—one token in, 12B parameters used, 108B parameters idle.
+The model has 120B parameters in total, but when processing a single token, only 12B of them activate.
+
+The rest stay dormant. That is one forward pass—one token in, 12B parameters used, 108B parameters idle.
 
 You get the knowledge of a 120B model at the compute cost of a 12B model.
 
-The standout feature is controllable reasoning. Three modes, one model, one API call—you just change the settings.
+The standout feature is controllable reasoning.
 
-**Reasoning ON** with `enable_thinking: True` gives full chain-of-thought. You control depth with `reasoning_budget` (256 to 16384 tokens per call).
+Three modes, one model, one API call—you just change the settings.
+
+**Reasoning ON** with enable_thinking: True gives full chain-of-thought.
+
+You control depth with reasoning_budget (256 to 16384 tokens per call).
 
 > The controllable reasoning mechanism is what makes Nemotron 3 Super interesting from an application design perspective.
 
 For complex multi-step problems, set a generous budget. For simpler questions, keep it low.
 
-**Low Effort** mode adds `low_effort: True` alongside thinking. The model reasons, but stays concise—the middle ground between full reasoning and direct answers.
+**Low Effort** mode adds low_effort: True alongside thinking. The model reasons, but stays concise…the middle ground between full reasoning and direct answers.
 
-**Reasoning OFF** with `enable_thinking: False` bypasses chain-of-thought entirely. Lowest latency, no reasoning overhead.
+**Reasoning OFF** with enable_thinking: False bypasses chain-of-thought entirely.
 
-You do not need to choose between a fast model and a reasoning model. One deployment covers all three use cases. The intelligence is in the routing, not just the weights.
+Lowest latency, no reasoning overhead.
+
+You do not need to choose between a fast model and a reasoning model.
+
+One deployment covers all three use cases. The intelligence is in the routing, not just the weights.
 
 Nemotron 3 Super supports OpenAI-compatible function calling with streaming.
 
 ### Three Reasoning Modes
 
-The model's reasoning depth is controlled via `chat_template_kwargs`. One model, three distinct behaviours.
+The model's reasoning depth is controlled via `chat_template_kwargs`.
+
+One model, three distinct behaviours.
 
 You can also set a `reasoning_budget` to precisely control how many thinking tokens the model generates.
 
@@ -43,7 +55,9 @@ This gives fine-grained control over the tradeoff between reasoning depth and re
 
 How it looks in practice…
 
-With `reasoning ON`, the model thinks before answering. The reasoning tokens stream first (visible in green in the notebook), followed by the final answer.
+With `reasoning ON`, the model thinks before answering.
+
+The reasoning tokens stream first (visible in green in the notebook), followed by the final response.
 
 Ask it "What is 2+2?" and you get a chain of thought:
 
@@ -78,7 +92,7 @@ get_math_answer({'expression': '123+456'}) -> 579
 579
 ```
 
-The full flow—reasoning, tool selection, execution, final answer—streams in a single interaction.
+The full flow…reasoning, tool selection, execution, final answer…streams in a single interaction.
 
 ### API Access
 
@@ -107,12 +121,4 @@ Recommended settings: `temperature=1.0`, `top_p=0.95` for all modes.
 
 ### Notebook Results
 
-The notebook demonstrates all three modes side by side.
-
-**Reasoning ON** without a budget constraint produces full chain-of-thought. The reasoning tokens appear in green before the final answer.
-
-**Reasoning ON with `reasoning_budget`** gives the model room to think longer. You should see more reasoning tokens compared to no budget. The budget value limits thinking tokens.
-
-**Low Effort** mode produces minimal reasoning overhead with a concise answer.
-
-**Reasoning OFF** generates no thinking tokens at all — just the direct response.
+Below are a number of notebook examples.
