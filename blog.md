@@ -104,3 +104,15 @@ completion = client.chat.completions.create(
 ```
 
 Recommended settings: `temperature=1.0`, `top_p=0.95` for all modes.
+
+### Notebook Results
+
+The notebook demonstrates all three modes side by side.
+
+**Reasoning ON** without a budget constraint produces full chain-of-thought. The reasoning tokens appear in green before the final answer.
+
+**Reasoning ON with `reasoning_budget`** gives the model room to think longer. You should see more reasoning tokens compared to no budget. The budget value limits thinking tokens.
+
+**Low Effort** mode produces minimal reasoning overhead with a concise answer.
+
+**Reasoning OFF** generates no thinking tokens at all — just the direct response.
