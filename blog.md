@@ -1,0 +1,106 @@
+# NVIDIA Nemotron 3 Super
+
+## A reasoning model that lets you control how much it thinks
+
+### In short
+
+NVIDIA Nemotron 3 Super is a 120B parameter Large Reasoning Model with only 12B active parameters per forward pass.
+
+The model has 120B parameters in total, but when processing a single token, only 12B of them activate. The rest stay dormant. That is one forward pass—one token in, 12B parameters used, 108B parameters idle.
+
+You get the knowledge of a 120B model at the compute cost of a 12B model.
+
+The standout feature is controllable reasoning. Three modes, one model, one API call—you just change the settings.
+
+**Reasoning ON** with `enable_thinking: True` gives full chain-of-thought. You control depth with `reasoning_budget` (256 to 16384 tokens per call).
+
+> The controllable reasoning mechanism is what makes Nemotron 3 Super interesting from an application design perspective.
+
+For complex multi-step problems, set a generous budget. For simpler questions, keep it low.
+
+**Low Effort** mode adds `low_effort: True` alongside thinking. The model reasons, but stays concise—the middle ground between full reasoning and direct answers.
+
+**Reasoning OFF** with `enable_thinking: False` bypasses chain-of-thought entirely. Lowest latency, no reasoning overhead.
+
+You do not need to choose between a fast model and a reasoning model. One deployment covers all three use cases. The intelligence is in the routing, not just the weights.
+
+Nemotron 3 Super supports OpenAI-compatible function calling with streaming.
+
+### Three Reasoning Modes
+
+The model's reasoning depth is controlled via `chat_template_kwargs`. One model, three distinct behaviours.
+
+You can also set a `reasoning_budget` to precisely control how many thinking tokens the model generates.
+
+```
+extra_body = {
+"reasoning_budget": 8192,
+"chat_template_kwargs": {"enable_thinking": True}
+}
+```
+
+This gives fine-grained control over the tradeoff between reasoning depth and response latency.
+
+How it looks in practice…
+
+With `reasoning ON`, the model thinks before answering. The reasoning tokens stream first (visible in green in the notebook), followed by the final answer.
+
+Ask it "What is 2+2?" and you get a chain of thought:
+
+> **Okay, the user asked What is 2+2?**
+
+*That's a super basic math question… The answer is definitely 4. But wait, could there be a trick? Like in some contexts (binary, modular arithmetic)? Nah, the question is phrased plainly…*
+
+Then the clean answer:
+
+> **The answer to 2 + 2 is 4.**
+
+With `low effort mode`, the same model produces:
+
+> **User asks what is NVIDIA. Provide concise answer.**
+
+Then immediately delivers a direct response. Minimal thinking overhead, fast output.
+
+With `reasoning OFF`, no thinking tokens at all. Just the answer.
+
+### Tool Calling
+
+Nemotron 3 Super supports OpenAI-compatible function calling with streaming.
+
+The model reasons about which tool to use, emits `tool_calls` deltas with the function name and arguments, executes locally, then produces the final answer from the tool result.
+
+```
+[reasoning] We need to compute 123+456. Use the get_math_answer tool.
+[tool#0 name] get_math_answer
+[tool#0 args] {"expression": "123+456"}
+get_math_answer({'expression': '123+456'}) -> 579
+[reasoning] The tool returned 579. Output just 579.
+579
+```
+
+The full flow—reasoning, tool selection, execution, final answer—streams in a single interaction.
+
+### API Access
+
+Nemotron 3 Super uses the NVIDIA NIM endpoint with the OpenAI-compatible API.
+
+```python
+from openai import OpenAI
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.getenv("NVIDIA_API_KEY"),
+)
+completion = client.chat.completions.create(
+    model="private/nvidia/nemotron-3-super-120b-a12b",
+    messages=[{"role": "user", "content": "hello"}],
+    temperature=1.0,
+    top_p=0.95,
+    max_tokens=8192,
+    stream=True,
+    extra_body={
+        "chat_template_kwargs": {"enable_thinking": True}
+    },
+)
+```
+
+Recommended settings: `temperature=1.0`, `top_p=0.95` for all modes.

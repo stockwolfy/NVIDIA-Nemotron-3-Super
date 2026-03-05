@@ -1,0 +1,165 @@
+# NVIDIA Nemotron 3 Super — 120B Parameters, 12B Active
+
+**A reasoning model that lets you control how much it thinks**
+
+![Nemotron 3 Super](images/nemotron-3-super-cover.png)
+
+---
+
+## In Short
+
+NVIDIA Nemotron 3 Super is a 120B parameter Large Reasoning Model with only 12B active parameters per forward pass. It uses a Mixture-of-Experts Hybrid Mamba-Transformer architecture that delivers graduate-level reasoning while running on consumer-grade hardware.
+
+The standout feature is **controllable reasoning**. Three modes, one model.
+
+> Nemotron 3 Super offers an exceptional tradeoff between model accuracy and efficiency.
+
+---
+
+## The Architecture
+
+![MoE Architecture](images/moe-architecture.png)
+
+Nemotron 3 Super combines three architectural breakthroughs into a single model.
+
+**Latent Mixture-of-Experts (MoE)** — Traditional dense models activate all parameters for every token. Nemotron 3 Super routes continuous latent representations to specialised expert networks. 120B total parameters, but only 12B active per forward pass. This drastically reduces latency and memory usage.
+
+**Multi-Token Prediction (MTP)** — Standard LLMs predict one token at a time. Nemotron 3 Super predicts multiple future tokens simultaneously in a single forward pass. This results in significantly higher tokens-per-second throughput and allows the model to better plan its reasoning trajectories.
+
+**NVFP4 Pretraining** — The model was pre-trained using NVIDIA's 4-bit floating-point format. This doubles training throughput and reduces memory bandwidth bottlenecks compared to standard 8-bit formats. Larger dataset, richer training, no loss of gradient precision.
+
+The hybrid Mamba-Transformer design combines:
+
+- **Mamba layers** for efficient linear-time sequence modelling over long contexts
+- **Transformer layers** for strong attention-based reasoning on complex tasks
+- **MoE routing** for dynamic expert selection based on specialised knowledge
+
+---
+
+## Three Reasoning Modes
+
+The model's reasoning depth is controlled via `chat_template_kwargs`. One model, three distinct behaviours.
+
+| Mode | Parameter | Behaviour |
+|------|-----------|-----------|
+| **Reasoning ON** | `enable_thinking: True` | Full Large Reasoning Model. Emits thinking tokens in extended chains of thought before the final answer |
+| **Reasoning OFF** | `enable_thinking: False` | Direct response. No thinking tokens. Lower latency, trades reasoning depth for speed |
+| **Low Effort** | `low_effort: True` | Reduced reasoning tokens. Faster than full reasoning, more depth than reasoning off |
+
+You can also set a `reasoning_budget` to precisely control how many thinking tokens the model generates.
+
+```python
+extra_body = {
+    "reasoning_budget": 8192,
+    "chat_template_kwargs": {"enable_thinking": True}
+}
+```
+
+This gives fine-grained control over the tradeoff between reasoning depth and response latency.
+
+---
+
+## How It Looks in Practice
+
+With **reasoning ON**, the model thinks before answering. The reasoning tokens stream first (visible in green in the notebook), followed by the final response.
+
+Ask it "What is 2+2?" and you get a chain of thought:
+
+> *Okay, the user asked "What is 2+2?" That's a super basic math question... The answer is definitely 4. But wait, could there be a trick? Like in some contexts (binary, modular arithmetic)? Nah, the question is phrased plainly...*
+
+Then the clean answer:
+
+> The answer to **2 + 2** is **4**.
+
+With **low effort mode**, the same model produces:
+
+> *User asks what is NVIDIA. Provide concise answer.*
+
+Then immediately delivers a direct response. Minimal thinking overhead, fast output.
+
+With **reasoning OFF**, no thinking tokens at all. Just the answer.
+
+---
+
+## Tool Calling
+
+Nemotron 3 Super supports OpenAI-compatible function calling with streaming. The model reasons about which tool to use, emits `tool_calls` deltas with the function name and arguments, executes locally, then produces the final answer from the tool result.
+
+```
+[reasoning]  We need to compute 123+456. Use the get_math_answer tool.
+[tool#0 name] get_math_answer
+[tool#0 args] {"expression": "123+456"}
+  get_math_answer({'expression': '123+456'}) -> 579
+
+[reasoning]  The tool returned 579. Output just 579.
+579
+```
+
+The full flow — reasoning, tool selection, execution, final answer — streams in a single interaction.
+
+---
+
+## API Access
+
+Nemotron 3 Super uses the NVIDIA NIM endpoint with the OpenAI-compatible API.
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.getenv("NVIDIA_API_KEY"),
+)
+
+completion = client.chat.completions.create(
+    model="private/nvidia/nemotron-3-super-120b-a12b",
+    messages=[{"role": "user", "content": "hello"}],
+    temperature=1.0,
+    top_p=0.95,
+    max_tokens=8192,
+    stream=True,
+    extra_body={
+        "chat_template_kwargs": {"enable_thinking": True}
+    },
+)
+```
+
+Recommended settings: `temperature=1.0`, `top_p=0.95` for all modes.
+
+---
+
+## Notebook Results
+
+All cells tested successfully against the live API:
+
+| Cell | Mode | Result | Time |
+|------|------|--------|------|
+| 3 | Reasoning ON | Thinking tokens (green) → answer "2+2=4" | 1.4s |
+| 5 | Low Effort | Minimal thinking → concise NVIDIA description | 2.6s |
+| 6 | Tool Calling | Reasoning → `get_math_answer(123+456)` → 579 | 2.9s |
+| 7 | Reasoning OFF | No thinking tokens, direct quantum computing answer | 1.6s |
+
+The [walkthrough notebook](nemotron_3_super_walkthrough.ipynb) in this repo demonstrates all features:
+
+1. **Reasoning ON** — full chain-of-thought with streaming
+2. **Reasoning ON with budget** — controlled reasoning depth
+3. **Low Effort** — fast responses with minimal thinking
+4. **Tool calling** — function calling with streaming + reasoning
+5. **Reasoning OFF** — direct response, no thinking tokens
+6. **Side-by-side comparison** — same prompt across all three modes with timing
+
+---
+
+## The Bigger Picture
+
+The controllable reasoning mechanism is what makes Nemotron 3 Super interesting from an application design perspective. You do not need to choose between a fast model and a reasoning model. One model handles both.
+
+For simple queries, turn reasoning off. For complex multi-step problems, turn it on with a generous budget. For everything in between, low effort mode finds the middle ground.
+
+The MoE architecture means you get 120B parameters of knowledge with 12B parameters of compute cost. The Mamba layers handle long contexts efficiently. The Transformer layers handle complex reasoning. The routing layer decides which experts to activate per token.
+
+> Intelligence is in the routing, not just the weights.
+
+---
+
+*Chief Evangelist @ Kore.ai | I'm passionate about exploring the intersection of AI and language. Let's keep learning and building together!*
