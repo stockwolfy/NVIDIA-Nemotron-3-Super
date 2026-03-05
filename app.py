@@ -4,6 +4,7 @@ Live interaction with NVIDIA Nemotron 3 Super (120B/12B active) via NIM API.
 Supports reasoning modes, budget control, streaming with reasoning trace.
 """
 
+import os
 import time
 import html
 
@@ -16,7 +17,7 @@ from openai import OpenAI
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 MODEL = "private/nvidia/nemotron-3-super-120b-a12b"
-NVIDIA_API_KEY = "REDACTED"
+NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "")
 
 CLIENT = OpenAI(
     base_url=NVIDIA_BASE_URL,
