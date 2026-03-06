@@ -133,10 +133,12 @@ Recommended settings: `temperature=1.0`, `top_p=0.95` for all modes.
 
 ### Notebook Results
 
-Below are a number of notebook examples.
+Below are a number of notebook exmaples..
 
 ![Reasoning ON notebook results](images/notebook-reasoning-on.png)
+*The model emits reasoning tokens (green) before the final answer. This is the full reasoning mode with no budget constraint.*
 
 ![Reasoning budget example](images/notebook-reasoning-budget.png)
+*A reasoning budget gives the model room to think longer. You should see more reasoning tokens compared to no budget. The budget value limits thinking tokens.*
 
 ![Notebook demonstrations](images/notebook-demos.png)
