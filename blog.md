@@ -142,3 +142,54 @@ Below are a number of notebook exmaples..
 *A reasoning budget gives the model room to think longer. You should see more reasoning tokens compared to no budget. The budget value limits thinking tokens.*
 
 ![Notebook demonstrations](images/notebook-demos.png)
+*Bypasses reasoning tokens entirely. Lower latency, no chain-of-thought overhead.*
+
+### The bigger picture
+
+The controllable reasoning mechanism is what makes Nemotron 3 Super interesting from an application design perspective.
+
+You do not need to choose between a fast model and a reasoning model.
+
+One model handles both.
+
+For simple queries, turn reasoning off.
+
+For complex multi-step problems, turn it on with a generous budget. For everything in between, low effort mode finds the middle ground.
+
+The MoE architecture means you get 120B parameters of knowledge with 12B parameters of compute cost. The Mamba layers handle long contexts efficiently.
+
+The Transformer layers handle complex reasoning. The routing layer decides which experts to activate per token.
+
+> Intelligence is in the routing, not just the weights.
+
+### The Architecture
+
+Nemotron 3 Super combines three architectural breakthroughs into a single model.
+
+![MoE Architecture](images/moe-architecture.png)
+
+**Latent Mixture-of-Experts (MoE)**
+
+Traditional dense models activate all parameters for every token.
+
+Nemotron 3 Super routes continuous latent representations to specialised expert networks. 120B total parameters, but only 12B active per forward pass. This drastically reduces latency and memory usage.
+
+**Multi-Token Prediction (MTP)**
+
+Standard LLMs predict one token at a time.
+
+Nemotron 3 Super predicts multiple future tokens simultaneously in a single forward pass.
+
+This results in significantly higher tokens-per-second throughput and allows the model to better plan its reasoning trajectories.
+
+**NVFP4 Pretraining**
+
+The model was pre-trained using NVIDIA's 4-bit floating-point format.
+
+This doubles training throughput and reduces memory bandwidth bottlenecks compared to standard 8-bit formats. Larger dataset, richer training, no loss of gradient precision.
+
+The hybrid Mamba-Transformer design combines:
+
+- Mamba layers for efficient linear-time sequence modelling over long contexts
+- Transformer layers for strong attention-based reasoning on complex tasks
+- MoE routing for dynamic expert selection based on specialised knowledge
