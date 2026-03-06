@@ -2,6 +2,8 @@
 
 ## A reasoning model that lets you control how much it thinks
 
+![NVIDIA Nemotron 3 Super](images/nemotron-3-super-cover.png)
+
 ### In short
 
 NVIDIA Nemotron 3 Super is a 120B parameter Large Reasoning Model with only 12B active parameters per forward pass.
@@ -36,11 +38,16 @@ One deployment covers all three use cases. The intelligence is in the routing, n
 
 Nemotron 3 Super supports OpenAI-compatible function calling with streaming.
 
+![Interactive UI Demo](images/ui-demo.png)
+*I created a UI where you can interact with the key features of NVIDIA Nemotron 3 Super. Available via my Github.*
+
 ### Three Reasoning Modes
 
 The model's reasoning depth is controlled via `chat_template_kwargs`.
 
 One model, three distinct behaviours.
+
+![Three Reasoning Modes](images/three-modes.png)
 
 You can also set a `reasoning_budget` to precisely control how many thinking tokens the model generates.
 
@@ -69,11 +76,16 @@ Then the clean answer:
 
 > **The answer to 2 + 2 is 4.**
 
+![Reasoning ON web UI output](images/reasoning-on.png)
+*The web UI allows you to experiment with the model features.*
+
 With `low effort mode`, the same model produces:
 
 > **User asks what is NVIDIA. Provide concise answer.**
 
 Then immediately delivers a direct response. Minimal thinking overhead, fast output.
+
+![Low Effort mode notebook output](images/low-effort.png)
 
 With `reasoning OFF`, no thinking tokens at all. Just the answer.
 
@@ -96,7 +108,7 @@ The full flow…reasoning, tool selection, execution, final answer…streams in 
 
 ### API Access
 
-Nemotron 3 Super uses the NVIDIA NIM endpoint with the OpenAI-compatible API.
+> Nemotron 3 Super uses the NVIDIA NIM endpoint with the OpenAI-compatible API.
 
 ```python
 from openai import OpenAI
@@ -122,3 +134,9 @@ Recommended settings: `temperature=1.0`, `top_p=0.95` for all modes.
 ### Notebook Results
 
 Below are a number of notebook examples.
+
+![Reasoning ON notebook results](images/notebook-reasoning-on.png)
+
+![Reasoning budget example](images/notebook-reasoning-budget.png)
+
+![Notebook demonstrations](images/notebook-demos.png)
