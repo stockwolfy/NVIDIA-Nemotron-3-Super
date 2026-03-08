@@ -162,4 +162,37 @@ The MoE architecture means you get 120B parameters of knowledge with 12B paramet
 
 ---
 
+## Reasoning Budget Sweep
+
+**How much thinking does a model actually need?**
+
+The [`budget-sweep/`](budget-sweep/) directory contains an experiment that runs a fixed math olympiad problem at seven reasoning budgets (256, 512, 1024, 2048, 4096, 8192, 16384) and measures reasoning tokens, content tokens, and latency.
+
+Key findings:
+- All 7 budgets produced the **correct answer**
+- Reasoning tokens scale with budget, but the model does not fill the full budget
+- Content tokens **decrease** as reasoning increases — the model writes less when it thinks more
+- The **sweet spot is ~1024** tokens for multi-step math
+- Latency grows **4x** from budget 256 (10.7s) to 16384 (44.7s)
+
+| Budget | Reasoning | Content | Time |
+|--------|-----------|---------|------|
+| 256 | 123 | 156 | 10.7s |
+| 512 | 229 | 196 | 16.9s |
+| 1024 | 355 | 206 | 22.8s |
+| 2048 | 400 | 235 | 29.2s |
+| 4096 | 551 | 186 | 23.2s |
+| 8192 | 508 | 161 | 37.0s |
+| 16384 | 801 | 137 | 44.7s |
+
+**Contents:**
+- [`budget-sweep/blog.md`](budget-sweep/blog.md) — Full write-up with analysis
+- [`budget-sweep/app.py`](budget-sweep/app.py) — Gradio visual demo (port 7866)
+- [`budget-sweep/run_sweep.py`](budget-sweep/run_sweep.py) — Experiment script
+- [`budget-sweep/results.json`](budget-sweep/results.json) — Raw results with full reasoning traces
+
+> Set the budget to match the problem, not the model's maximum.
+
+---
+
 *Chief Evangelist @ Kore.ai | I'm passionate about exploring the intersection of AI and language. Let's keep learning and building together!*
