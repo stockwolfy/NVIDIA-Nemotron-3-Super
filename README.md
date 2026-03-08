@@ -195,4 +195,30 @@ Key findings:
 
 ---
 
+## Adaptive Reasoning Router
+
+**One model, three modes, zero manual switching.**
+
+The [`adaptive-router/`](adaptive-router/) directory contains a query classifier that automatically selects the right reasoning mode and budget per query. No user-facing toggles.
+
+The router classifies incoming queries into five categories:
+
+| Category | Reasoning Mode | Budget | Typical queries |
+|----------|---------------|--------|-----------------|
+| Simple Fact | OFF | — | Definitions, capitals, dates |
+| Moderate | Low Effort | — | Summaries, comparisons, short explanations |
+| Multi-Step | ON | 2048 | Word problems, multi-part questions |
+| Code Generation | ON | 4096 | Write functions, debug, algorithms |
+| Complex Reasoning | ON | 8192 | Proofs, optimisation, formal derivations |
+
+Classification is rule-based (no LLM call required) using signal words, question structure, and code markers.
+
+**Contents:**
+- [`adaptive-router/blog.md`](adaptive-router/blog.md) — Full write-up on the design pattern
+- [`adaptive-router/app.py`](adaptive-router/app.py) — Gradio demo with live classification (port 7867)
+
+> The smartest model is the one that knows how hard to think.
+
+---
+
 *Chief Evangelist @ Kore.ai | I'm passionate about exploring the intersection of AI and language. Let's keep learning and building together!*
