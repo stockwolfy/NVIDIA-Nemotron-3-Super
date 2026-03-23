@@ -221,4 +221,196 @@ Classification is rule-based (no LLM call required) using signal words, question
 
 ---
 
+## FastAPI Server
+
+A REST API server that exposes Nemotron 3 Super via OpenAI-compatible endpoints with SSE streaming support.
+
+```bash
+python api_server.py
+# Server runs on http://localhost:8000
+```
+
+**Endpoints:**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | Health check |
+| GET | `/models` | List available models |
+| POST | `/v1/chat` | Single chat completion (any reasoning mode) |
+| POST | `/v1/chat/stream` | Streaming chat via Server-Sent Events |
+| POST | `/v1/compare` | Run the same prompt across all 3 reasoning modes |
+
+```bash
+curl -X POST http://localhost:8000/v1/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Explain TCP vs UDP", "reasoning_mode": "ON", "reasoning_budget": 4096}'
+```
+
+---
+
+## Tool Calling Demo
+
+Interactive Gradio demo showing function calling with reasoning trace. The model reasons about which tool to use, streams `tool_calls`, executes them locally, then produces the final answer.
+
+Three built-in tools:
+- **calculate** — evaluate math expressions (safe eval with `sqrt`, `sin`, `cos`, `log`)
+- **get_weather** — simulated weather data for major cities
+- **search_knowledge** — search a built-in knowledge base about Nemotron architecture
+
+```bash
+cd tool-calling && python app.py
+# Runs on http://localhost:7865
+```
+
+The UI shows the full execution trace: reasoning → tool call → result → final answer.
+
+---
+
+## Model Comparison
+
+Side-by-side comparison of the same prompt across different NIM models.
+
+| Model | ID |
+|-------|----|
+| Nemotron 3 Super (120B/12B) | `private/nvidia/nemotron-3-super-120b-a12b` |
+| Nemotron Super 49B | `nvidia/nemotron-super-49b-v1` |
+| Llama 3.3 70B | `meta/llama-3.3-70b-instruct` |
+| Llama 3.1 8B | `meta/llama-3.1-8b-instruct` |
+| Mistral Large 2 | `mistralai/mistral-large-2-instruct` |
+
+```bash
+cd model-comparison && python app.py
+# Runs on http://localhost:7868
+```
+
+Select two models, enter a prompt, and compare reasoning tokens, content tokens, and latency side by side.
+
+---
+
+## Batch Benchmark
+
+CLI tool that runs a prompt suite across all three reasoning modes and generates structured reports.
+
+```bash
+python batch_benchmark.py
+python batch_benchmark.py --prompts custom_prompts.json --output results/
+```
+
+Default suite: 8 prompts × 3 modes = 24 API calls. Categories: Simple, Moderate, Multi-Step, Code, Complex.
+
+Outputs:
+- **JSON report** with full reasoning traces and token counts
+- **Markdown summary** table with reasoning/content/time per prompt per mode
+
+---
+
+## System Prompt Library
+
+Pre-built prompt templates for different use cases. 12 templates included:
+
+| Key | Name | Suggested Mode |
+|-----|------|---------------|
+| `default` | Default Assistant | ON |
+| `coder` | Senior Developer | ON |
+| `analyst` | Data Analyst | ON |
+| `concise` | Concise Responder | OFF |
+| `teacher` | Patient Teacher | ON |
+| `creative` | Creative Writer | Low Effort |
+| `reviewer` | Code Reviewer | ON |
+| `debugger` | Debugging Expert | ON |
+| `architect` | System Architect | ON |
+| `interviewer` | Technical Interviewer | Low Effort |
+| `summarizer` | Summarizer | OFF |
+| `researcher` | Research Assistant | ON |
+
+```python
+from system_prompts import get_prompt_text, list_prompts
+prompt = get_prompt_text("coder")
+```
+
+---
+
+## Conversation Export
+
+Save and load chat histories in JSON or Markdown format.
+
+```python
+from conversation_export import Conversation
+
+conv = Conversation(title="My Chat", model="nemotron-3-super")
+conv.add_message("user", "Hello")
+conv.add_message("assistant", "Hi!", reasoning="User greeted me", mode="ON")
+
+conv.save("conversations", fmt="json")
+conv.save("conversations", fmt="markdown")
+```
+
+Supports `from_gradio_history()` for direct integration with the Gradio chat demos.
+
+---
+
+## Shared Module
+
+Common code extracted into `shared/` to eliminate duplication across all Gradio apps:
+
+- **`shared/theme.py`** — NVIDIA dark theme and base CSS
+- **`shared/client.py`** — Centralized OpenAI client with `.env` support
+- **`shared/helpers.py`** — `esc()`, `approx_token_count()`, `format_reasoning_html()`, `build_extra_body()`, and more
+
+All new demos import from `shared/` instead of duplicating theme and helper code.
+
+---
+
+## Docker
+
+Run the full suite with Docker Compose:
+
+```bash
+cp .env.example .env
+# Edit .env with your NVIDIA_API_KEY
+
+docker compose up
+```
+
+| Service | Port | Description |
+|---------|------|-------------|
+| chat | 7864 | Main chat demo |
+| api | 8000 | FastAPI REST server |
+| tool-calling | 7865 | Tool calling demo |
+| budget-sweep | 7866 | Budget sweep visualizer |
+| adaptive-router | 7867 | Adaptive reasoning router |
+
+Or build and run individually:
+
+```bash
+docker build -t nemotron-demo .
+docker run -e NVIDIA_API_KEY=nvapi-xxx -p 7864:7864 nemotron-demo python app.py
+```
+
+---
+
+## Quick Start
+
+```bash
+# 1. Clone
+git clone https://github.com/cobusgreyling/NVIDIA-Nemotron-3-Super.git
+cd NVIDIA-Nemotron-3-Super
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Set your API key
+cp .env.example .env
+# Edit .env with your NVIDIA_API_KEY
+
+# 4. Run any demo
+python app.py                    # Main chat (port 7864)
+python api_server.py             # REST API (port 8000)
+cd tool-calling && python app.py # Tool calling (port 7865)
+cd model-comparison && python app.py  # Model comparison (port 7868)
+python batch_benchmark.py        # Batch benchmark (CLI)
+```
+
+---
+
 *Chief Evangelist @ Kore.ai | I'm passionate about exploring the intersection of AI and language. Let's keep learning and building together!*

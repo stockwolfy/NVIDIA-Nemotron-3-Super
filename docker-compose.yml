@@ -1,0 +1,40 @@
+services:
+  chat:
+    build: .
+    ports:
+      - "7864:7864"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+    command: python app.py
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+    command: python api_server.py
+
+  tool-calling:
+    build: .
+    ports:
+      - "7865:7865"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+    command: python tool-calling/app.py
+
+  budget-sweep:
+    build: .
+    ports:
+      - "7866:7866"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+    command: python budget-sweep/app.py
+
+  adaptive-router:
+    build: .
+    ports:
+      - "7867:7867"
+    environment:
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+    command: python adaptive-router/app.py
