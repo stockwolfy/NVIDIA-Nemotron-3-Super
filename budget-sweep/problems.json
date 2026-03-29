@@ -1,0 +1,44 @@
+[
+  {
+    "id": "math-olympiad",
+    "category": "math",
+    "prompt": "Solve this step by step.\n\nA sequence of positive integers a_1, a_2, a_3, ... is defined by:\na_1 = 1\na_{n+1} = a_n^2 + a_n + 1 for n >= 1\n\nFind the last two digits of a_6.\n\nShow all intermediate values and your full reasoning.",
+    "expected_answer": "03",
+    "difficulty": "hard"
+  },
+  {
+    "id": "code-lcs",
+    "category": "code",
+    "prompt": "Write a Python function that finds the longest common subsequence of two strings. Include type hints and docstring.",
+    "expected_answer": "def longest_common_subsequence",
+    "difficulty": "medium"
+  },
+  {
+    "id": "logic-boxes",
+    "category": "logic",
+    "prompt": "There are three boxes. One contains only apples, one contains only oranges, and one contains both. All labels are wrong. You pick one fruit from the box labeled 'Both'. It's an apple. What's in each box? Explain step by step.",
+    "expected_answer": "labeled Both has apples, labeled Oranges has both, labeled Apples has oranges",
+    "difficulty": "medium"
+  },
+  {
+    "id": "factual-forces",
+    "category": "factual",
+    "prompt": "What are the four fundamental forces of nature? List each with a one-sentence description.",
+    "expected_answer": "gravity, electromagnetism, strong nuclear, weak nuclear",
+    "difficulty": "easy"
+  },
+  {
+    "id": "creative-haiku",
+    "category": "creative",
+    "prompt": "Write a haiku about artificial intelligence that includes a reference to nature.",
+    "expected_answer": "haiku with nature reference",
+    "difficulty": "medium"
+  },
+  {
+    "id": "proof-induction",
+    "category": "proof",
+    "prompt": "Prove that for any integer n >= 1, the sum 1^2 + 2^2 + 3^2 + ... + n^2 = n(n+1)(2n+1)/6. Use mathematical induction.",
+    "expected_answer": "base case n=1, inductive step",
+    "difficulty": "hard"
+  }
+]

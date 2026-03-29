@@ -216,6 +216,7 @@ Classification is rule-based (no LLM call required) using signal words, question
 **Contents:**
 - [`adaptive-router/blog.md`](adaptive-router/blog.md) — Full write-up on the design pattern
 - [`adaptive-router/app.py`](adaptive-router/app.py) — Gradio demo with live classification (port 7867)
+- [`adaptive-router/feedback.py`](adaptive-router/feedback.py) — Router learning loop with user corrections
 
 > The smartest model is the one that knows how hard to think.
 
@@ -330,6 +331,111 @@ prompt = get_prompt_text("coder")
 
 ---
 
+## CLI Tool
+
+Run Nemotron 3 Super from the command line. No UI required.
+
+```bash
+# Basic usage
+python cli.py "What is the capital of France?"
+
+# Full reasoning with custom budget
+python cli.py --mode on --budget 4096 "Prove sqrt(2) is irrational"
+
+# Low effort mode
+python cli.py --mode low-effort "Explain TCP vs UDP"
+
+# JSON output (includes reasoning, tokens, cost)
+python cli.py --json "Write a Python sort function"
+
+# Batch processing
+python cli.py --batch prompts.txt --json > results.json
+
+# Custom system prompt
+python cli.py --system "You are a math tutor" "Solve x^2 + 5x + 6 = 0"
+```
+
+Features:
+- Streaming output with green reasoning traces (ANSI colours)
+- Token counting and cost estimation
+- Automatic retries with exponential backoff
+- Batch mode for processing multiple prompts
+- JSON output for piping to other tools
+
+---
+
+## Mode Comparison
+
+Side-by-side comparison of all three reasoning modes on the same prompt.
+
+```bash
+python comparison.py   # port 7869
+```
+
+Sends the same query through Reasoning ON, Low Effort, and Reasoning OFF simultaneously. Displays results in three columns with token counts, latency, and cost for each mode.
+
+---
+
+## Multi-Problem Budget Sweep
+
+The original budget sweep used a single math problem. The expanded sweep tests across 6 diverse problem categories.
+
+```bash
+# Run all 6 problems across 7 budgets
+python budget-sweep/run_multi_sweep.py
+
+# Run a single problem
+python budget-sweep/run_multi_sweep.py --problem code
+```
+
+Problem categories: math (hard), code (medium), logic (medium), factual (easy), creative (medium), proof (hard).
+
+Answers the question: **Does the sweet spot change by problem type?**
+
+---
+
+## Prompt Templates
+
+Pre-built templates with optimised mode and budget presets.
+
+```
+templates/prompts.json — 8 templates:
+├── code-review        → ON, budget 4096
+├── math-tutor         → ON, budget 8192
+├── doc-writer         → Low Effort
+├── quick-answer       → OFF
+├── debug-helper       → ON, budget 4096
+├── explain-concept    → Low Effort
+├── security-audit     → ON, budget 8192
+└── data-analysis      → ON, budget 4096
+```
+
+Each template includes a system prompt, a parameterised template string, and recommended reasoning settings.
+
+---
+
+## Conversation Persistence
+
+Chat history saved to SQLite. Sessions survive page reloads. Export to JSON or Markdown.
+
+```python
+from persistence import ChatDB
+
+db = ChatDB()
+conv_id = db.create_conversation("Debug session")
+db.save_message(conv_id, "user", "Why is my code slow?")
+db.save_message(conv_id, "assistant", "...", reasoning_tokens=450, content_tokens=120, elapsed=8.2)
+
+# Export
+print(db.export_conversation(conv_id, format="markdown"))
+
+# Usage stats
+stats = db.get_usage_stats()
+# → total_conversations, total_tokens, total_cost, avg_response_time
+```
+
+---
+
 ## Conversation Export
 
 Save and load chat histories in JSON or Markdown format.
@@ -389,6 +495,108 @@ docker run -e NVIDIA_API_KEY=nvapi-xxx -p 7864:7864 nemotron-demo python app.py
 
 ---
 
+## Token Efficiency Dashboard
+
+Analytics dashboard showing historical usage patterns.
+
+```bash
+python dashboard.py   # port 7868
+```
+
+- Usage overview: total conversations, messages, tokens, cost
+- Token distribution: reasoning vs content ratio per conversation
+- Cost tracker: per-conversation breakdown
+- Mode distribution: ON vs Low Effort vs OFF usage frequency
+- Trends: last 20 responses with colour-coded metrics
+
+---
+
+## Router Learning Loop
+
+The adaptive router now accepts user feedback. When the classifier gets it wrong, users can correct it. Corrections are stored and analysed to suggest weight adjustments.
+
+```python
+from adaptive_router.feedback import RouterFeedback
+
+fb = RouterFeedback()
+fb.record_feedback("Compare Python and Go", classified_category="code", correct_category="moderate")
+
+print(fb.get_accuracy())           # Overall and per-category accuracy
+print(fb.get_confusion_matrix())   # Misclassification patterns
+print(fb.suggest_weight_adjustments())  # Which categories need tuning
+```
+
+---
+
+## Retry & Resilience
+
+All API calls use the resilience layer with:
+- Exponential backoff with jitter (1s, 2s, 4s, 8s...)
+- Catches rate limits, timeouts, connection errors, server errors
+- Rate limit header detection
+- Cost estimation
+
+```python
+from resilience import resilient_client, estimate_cost
+
+client = resilient_client(base_url, api_key, max_retries=3)
+cost = estimate_cost(input_tokens=1000, output_tokens=500)
+# → $0.0045
+```
+
+---
+
+## Tests & CI
+
+```bash
+# Run all tests
+python -m pytest tests/ -v
+
+# Tests cover:
+# - Adaptive router classifier (20 tests)
+# - Resilience module (5 tests)
+# - Persistence layer (8 tests)
+```
+
+GitHub Actions runs tests on every push and PR to main.
+
+---
+
+## Project Structure
+
+```
+nemotron-3-super/
+├── app.py                          ← Interactive chat UI (port 7864)
+├── cli.py                          ← Headless CLI tool
+├── comparison.py                   ← Side-by-side mode comparison (port 7869)
+├── dashboard.py                    ← Token efficiency dashboard (port 7868)
+├── persistence.py                  ← SQLite conversation storage
+├── resilience.py                   ← Retry & cost estimation
+├── blog.md                         ← Main blog post
+├── nemotron_3_super_walkthrough.ipynb  ← Jupyter notebook
+├── budget-sweep/
+│   ├── app.py                      ← Visual demo (port 7866)
+│   ├── blog.md
+│   ├── run_sweep.py                ← Single-problem sweep
+│   ├── run_multi_sweep.py          ← Multi-problem sweep
+│   ├── problems.json               ← 6 diverse test problems
+│   └── results.json                ← Pre-computed results
+├── adaptive-router/
+│   ├── app.py                      ← Adaptive routing demo (port 7867)
+│   ├── blog.md
+│   └── feedback.py                 ← Router learning loop
+├── templates/
+│   └── prompts.json                ← 8 prompt templates
+├── tests/
+│   ├── test_classifier.py          ← Router tests (20)
+│   ├── test_resilience.py          ← Resilience tests (5)
+│   └── test_persistence.py         ← Persistence tests (8)
+├── images/                         ← Visual assets
+└── .github/workflows/test.yml      ← CI pipeline
+```
+
+---
+
 ## Quick Start
 
 ```bash
@@ -405,12 +613,15 @@ cp .env.example .env
 
 # 4. Run any demo
 python app.py                    # Main chat (port 7864)
+python cli.py "Hello"            # CLI tool
+python comparison.py             # Mode comparison (port 7869)
+python dashboard.py              # Token dashboard (port 7868)
 python api_server.py             # REST API (port 8000)
 cd tool-calling && python app.py # Tool calling (port 7865)
-cd model-comparison && python app.py  # Model comparison (port 7868)
-python batch_benchmark.py        # Batch benchmark (CLI)
 ```
 
 ---
 
-*Chief Evangelist @ Kore.ai | I'm passionate about exploring the intersection of AI and language. Let's keep learning and building together!*
+## Author
+
+Cobus Greyling

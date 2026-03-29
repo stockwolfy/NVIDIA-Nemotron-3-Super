@@ -1,0 +1,82 @@
+[
+  {
+    "id": "code-review",
+    "name": "Code Review",
+    "category": "code",
+    "recommended_mode": "ON",
+    "recommended_budget": 4096,
+    "system_prompt": "You are a senior code reviewer. Focus on bugs, security issues, and performance. Be specific and cite line numbers.",
+    "template": "Review the following code for bugs, security issues, and improvements:\n\n```{language}\n{code}\n```",
+    "variables": ["language", "code"]
+  },
+  {
+    "id": "math-tutor",
+    "name": "Math Tutor",
+    "category": "reasoning",
+    "recommended_mode": "ON",
+    "recommended_budget": 8192,
+    "system_prompt": "You are a patient math tutor. Show every step. Explain your reasoning clearly. Check your work.",
+    "template": "Solve this step by step, explaining each step clearly:\n\n{problem}",
+    "variables": ["problem"]
+  },
+  {
+    "id": "doc-writer",
+    "name": "Documentation Writer",
+    "category": "writing",
+    "recommended_mode": "Low Effort",
+    "recommended_budget": null,
+    "system_prompt": "You are a technical documentation writer. Write clear, concise docs with examples.",
+    "template": "Write documentation for the following {doc_type}:\n\n{content}",
+    "variables": ["doc_type", "content"]
+  },
+  {
+    "id": "quick-answer",
+    "name": "Quick Answer",
+    "category": "factual",
+    "recommended_mode": "OFF",
+    "recommended_budget": null,
+    "system_prompt": "You are a concise knowledge assistant. Answer directly without elaboration unless asked.",
+    "template": "{question}",
+    "variables": ["question"]
+  },
+  {
+    "id": "debug-helper",
+    "name": "Debug Helper",
+    "category": "code",
+    "recommended_mode": "ON",
+    "recommended_budget": 4096,
+    "system_prompt": "You are a debugging expert. Analyze error messages and code to find root causes. Be systematic.",
+    "template": "I'm getting this error:\n\n```\n{error}\n```\n\nIn this code:\n\n```{language}\n{code}\n```\n\nWhat's the root cause and how do I fix it?",
+    "variables": ["error", "language", "code"]
+  },
+  {
+    "id": "explain-concept",
+    "name": "Explain Concept",
+    "category": "education",
+    "recommended_mode": "Low Effort",
+    "recommended_budget": null,
+    "system_prompt": "You are an educator. Explain concepts clearly with analogies and examples appropriate for the audience level.",
+    "template": "Explain {concept} to someone with a {level} background. Use analogies.",
+    "variables": ["concept", "level"]
+  },
+  {
+    "id": "security-audit",
+    "name": "Security Audit",
+    "category": "code",
+    "recommended_mode": "ON",
+    "recommended_budget": 8192,
+    "system_prompt": "You are a security researcher. Identify OWASP Top 10 vulnerabilities, injection points, and authentication weaknesses. Rate severity.",
+    "template": "Perform a security audit on this code. Identify vulnerabilities and rate severity (Critical/High/Medium/Low):\n\n```{language}\n{code}\n```",
+    "variables": ["language", "code"]
+  },
+  {
+    "id": "data-analysis",
+    "name": "Data Analysis",
+    "category": "reasoning",
+    "recommended_mode": "ON",
+    "recommended_budget": 4096,
+    "system_prompt": "You are a data analyst. Analyze data patterns, suggest visualizations, and draw actionable conclusions.",
+    "template": "Analyze this data and provide insights:\n\n{data}\n\nFocus on: {focus_areas}",
+    "variables": ["data", "focus_areas"]
+  }
+]

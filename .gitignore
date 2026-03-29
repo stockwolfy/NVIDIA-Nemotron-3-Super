@@ -2,5 +2,7 @@ __pycache__/
 *.pyc
 .env
 *.db
+.DS_Store
 conversations/
 benchmark_results/
+budget-sweep/multi_results.json
