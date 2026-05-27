@@ -15,8 +15,8 @@ from openai import OpenAI
 # API Configuration
 # ---------------------------------------------------------------------------
 
-NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
-MODEL = "private/nvidia/nemotron-3-super-120b-a12b"
+NVIDIA_BASE_URL = "http://127.0.0.1:8123/v1"
+MODEL = "0f974885d5045d79ad56d539c5f8ee6cba2a1513"
 NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "")
 
 CLIENT = OpenAI(
@@ -264,7 +264,7 @@ def chat_stream(message, history, reasoning_mode, reasoning_budget,
     extra_body = {}
     if reasoning_mode == "ON":
         extra_body["chat_template_kwargs"] = {"enable_thinking": True}
-        extra_body["reasoning_budget"] = reasoning_budget
+        # extra_body["reasoning_budget"] = reasoning_budget
     elif reasoning_mode == "Low Effort":
         extra_body["chat_template_kwargs"] = {
             "enable_thinking": True,

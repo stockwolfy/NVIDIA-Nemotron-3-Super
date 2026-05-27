@@ -86,5 +86,5 @@ def build_extra_body(mode: str, budget: int = None) -> dict:
     else:
         body = {"chat_template_kwargs": {"enable_thinking": True}}
         if budget:
-            body["reasoning_budget"] = budget
+            # body["reasoning_budget"] = budget
         return body
